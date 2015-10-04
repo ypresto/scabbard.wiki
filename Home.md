@@ -1,1 +1,1 @@
-- [Step By Step Setup](https://github.com/ypresto/scabbard/wiki/Step-By-Step-Setup
+- [Step By Step Setup](https://github.com/ypresto/scabbard/wiki/Step-By-Step-Setup]
