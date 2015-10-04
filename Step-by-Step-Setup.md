@@ -1,4 +1,10 @@
-### 1. Implement `ComponentFactory` to provide actual Dagger components.
+### 1. Make your components extend `Scabbard***Component` marker interfaces.
+
+```java
+public interface MyActivityComponent extends ScabbardActivityComponent {
+```
+
+### 2. Implement `ComponentFactory` to provide Dagger components.
 
 ```java
 public class MyComponentFactory implements ComponentFactory {
@@ -15,83 +21,10 @@ public class MyComponentFactory implements ComponentFactory {
     ...
 ```
 
-### 2. Implement `ComponentFactoryHolder` and `ApplicationComponentHolder` in your custom Applciation class.
+### 3. Create ComponentHelper for casting.
 
-
-```java
-public class MyApplication extends Application implements ComponentFactoryHolder, ApplicationComponentHolder {
-    private final MyComponentFactory componentFactory = new MyComponentFactory();
-    private MyApplicationComponent applicationComponent;
-
-    @Override
-    public void onCreate() {
-        mApplicationComponent = ComponentHelper.createApplicationComponent(this);
-        mApplicationComponent.inject(this);
-        super.onCreate();
-        ...
-    }
-
-    @Override
-    public ScabbardApplicationComponent getApplicationComponent() {
-        return mApplicationComponent;
-    }
-
-    // NOTE: You can override this method in test Application to mock injected instances.
-    @Override
-    public ComponentFactory getComponentFactory() {
-        return mComponentFactory;
-    }
-```
-
-
-### 3. Make your components extend `Scabbard***Component` marker interfaces.
-
-```java
-public interface MyActivityComponent extends ScabbardActivityComponent {
-```
-
-### 4. Implement `ActivityComponentHolder` in your all activities.
-
-NOTE: You can skip this step if fragment-scoped component is not necessary.
-
-You might want to have a base activity.
-
-```java
-// NOTE: Any application-specific logic should not be placed here!
-public abstract class MyBaseActivity extends AppCompatActivity implements ActivityComponentHolder {
-    private MyActivityComponent mActivityComponent;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        mActivityComponent = ComponentHelper.createActivityComponent(this);
-        inject(mActivityComponent);
-        super.onCreate(savedInstanceState);
-    }
-
-    @Override
-    public MyActivityComponent getActivityComponent() {
-        return mActivityComponent;
-    }
-
-    protected abstract void inject(MyActivityComponent component);
-}
-```
-
-Then implement in every activity.
-
-```java
-@Override
-protected void inject(MyActivityComponent component) {
-    component.inject(this);
-}
-```
-
-### 5. Create ComponentHelper for casting.
-
-This library uses marker interface for component return types, as actual
-component types are created by app developer.
-It is more convenient if you create helper class which delegates to methods of
-`Scabbard` class and casts to actual components.
+This library uses marker interface for component return types, as actual component types are created by app developer.
+It is more convenient if you create helper class which delegates to methods of `Scabbard` class and casts to actual components.
 
 ```java
 public class ComponentHelper {
@@ -102,7 +35,21 @@ public class ComponentHelper {
     ...
 ```
 
-### 6. Call helper methods from onCreate().
+### 4. Call `ComponentHelper.createApplicationComponent(Application, ComponentFactory)` from `Application#onCreate()`
+
+
+```java
+public class MyApplication extends Application {
+    @Override
+    public void onCreate() {
+        // NOTE: You can replace ComponentFactory to mock injected instances during test.
+        ComponentHelper.createApplicationComponent(this, new MyComponentFactory()).inject();
+        super.onCreate();
+        ...
+    }
+```
+
+### 5. Call helper methods from various onCreate().
 
 ```java
     @Override
