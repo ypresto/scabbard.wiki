@@ -1,3 +1,14 @@
+### TL;DR
+
+- Implement `ComponentFacotry`.
+- Mark your components with `Scabbard***Component` interface.
+- (Optional) Wrap helper to cast to actual component type from
+  `Scabbard***Component`.
+- Call helper methods from `Application#onCreate(Bundle)`, like
+  `ComponentHelper.createApplicationComponent(this, new MyComponentFactory()).inject(this);`
+- Call helper methods from other `onCreate()`, like
+  `ComponentHelper.createActivityComponent(this).inject(this);`
+
 ### 1. Make your components extend `Scabbard***Component` marker interfaces.
 
 ```java
