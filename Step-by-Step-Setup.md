@@ -54,7 +54,7 @@ public class MyApplication extends Application {
     @Override
     public void onCreate() {
         // NOTE: You can replace ComponentFactory to mock injected instances during test.
-        ComponentHelper.createApplicationComponent(this, new MyComponentFactory()).inject();
+        ComponentHelper.createApplicationComponent(this, new MyComponentFactory()).inject(this);
         super.onCreate();
         ...
     }
